@@ -24,7 +24,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{pers
 const $=id=>document.getElementById(id);let currentUser=null,products=[];
 const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 function setMsg(id,text,ok=false){$(id).textContent=text;$(id).className='msg'+(ok?' success':'')}
-async function init(){const {data:{session}}=await sb.auth.getSession();if(session)showApp(session.user);else showLogin()}
+async function init(){const {data:{session}}=await sb.auth.getSession();if(session&&session.user.id===OWNER_UID)showApp(session.user);else{if(session)await sb.auth.signOut();showLogin()}}
 function showLogin(){$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('logout').classList.add('hidden')}
 async function showApp(user){currentUser=user;$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('logout').classList.remove('hidden');$('account').textContent='Login: '+user.email;$('importPanel').classList.toggle('hidden',user.id!==OWNER_UID);await loadProducts()}
 async function loadProducts(){const {data,error}=await sb.from('volix_store_catalog').select('id,source_sheet,category,product_name,supplier_price,pricing').order('product_name');if(error){$('products').innerHTML='<div class="empty">Gagal mengambil katalog: '+error.message+'</div>';return}products=data||[];$('count').textContent=products.length+' produk';render()}
